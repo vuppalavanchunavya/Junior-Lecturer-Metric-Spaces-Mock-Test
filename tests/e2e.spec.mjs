@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
   consoleErrors = [];
   page.on('pageerror', (e) => consoleErrors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
-  await page.goto('/');
+  await page.goto('./');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 });
@@ -82,7 +82,7 @@ test('full exam flow: answer, mark, navigate, refresh, submit, score and explana
   expect(await status(page, 2)).toBe('ans');
   const after = await page.getByTestId('timer').innerText();
   expect(after <= before).toBeTruthy();
-  if (await page.locator('#scrim').isVisible()) await page.locator('#scrim').click();
+  if (await page.locator('#scrim').isVisible()) { await page.locator('#scrim').click({ position: { x: 10, y: 300 } }); await expect(page.locator('#palette.open')).toHaveCount(0); }
 
   // submit with confirmation (cancel first)
   await openPaletteIfNeeded(page);
