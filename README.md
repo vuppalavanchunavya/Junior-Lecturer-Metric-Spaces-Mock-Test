@@ -1,0 +1,69 @@
+# Junior Lecturer Mathematics – Metric Spaces Mock Test (CBT)
+
+A free, 50-question computer-based mock test on **Metric Spaces and Topology** for the Junior Lecturer / RGUKT Lecturer Mathematics examination.
+
+**Take the test:** https://vuppalavanchunavya.github.io/Junior-Lecturer-Metric-Spaces-Mock-Test/
+
+## Syllabus covered
+1. Metric spaces – completeness, compactness and connectedness
+2. Continuity and uniform continuity of functions from one metric space into another
+3. Topological spaces – base and subbase
+4. Continuous functions in topological spaces
+
+| Topic | Questions |
+|---|---|
+| Metric space basics: open/closed sets, closure, density | 7 |
+| Completeness and Cauchy sequences, Baire, contraction mapping | 9 |
+| Compactness | 9 |
+| Connectedness | 7 |
+| Continuity and uniform continuity, homeomorphism | 7 |
+| Topological spaces, base and subbase | 6 |
+| Continuous functions on topological spaces | 5 |
+
+The difficulty rises through the paper:
+- **Q1–10:** Beginner (definitions)
+- **Q11–25:** Easy to intermediate (standard examples)
+- **Q26–40:** Intermediate to difficult (applying theorems)
+- **Q41–50:** Advanced ("which is NOT true" traps and classic counterexamples)
+
+The topic weights and question styles follow an analysis of previous Degree Lecturer, Assistant Professor and RGUKT-type papers.
+
+## Features
+- **Real CBT layout:**
+  - a 60-minute countdown;
+  - one question at a time;
+  - Previous, Save & Next, Mark for Review & Next, Clear Response and Submit;
+  - a 50-question palette with the five standard statuses (Not Visited, Not Answered, Answered, Marked for Review, Answered & Marked).
+- **Submitting:**
+  - The test asks for confirmation before submitting.
+  - It submits automatically when time runs out.
+  - Answers and the timer survive a page refresh (saved in your browser's local storage).
+- **Results:**
+  - Score with and without negative marking, plus correct, incorrect, unanswered, accuracy and time taken.
+  - Topic-wise analysis, your weak topics, the concepts you need to revise, and a list of the questions you got wrong.
+  - All 50 answers with beginner-friendly explanations: the key idea, why the correct option is correct, why **each** other option is wrong, and step-by-step solutions for the harder questions.
+  - A revision sheet of definitions, theorems and standard examples and counterexamples, plus notes on what previous papers ask.
+  - A personalised **10-day revision plan**.
+  - **Download / Print PDF** prints the results, every explanation, the plan and the revision sheet. Choose "Save as PDF" in the print dialog.
+  - **Retake** starts a fresh attempt.
+- Works on desktop, tablet and mobile. It is a static site with no external libraries, so it works offline once loaded.
+
+**Marking.** The test uses +1 for a correct answer and −⅓ for a wrong answer. This scheme is an assumption that matches recent AP CBT lecturer exams. The result screen also shows your score without negative marking.
+
+## Notes
+- These are original practice questions, not an official paper. The test is not affiliated with APPSC, RGUKT or any recruiting body.
+- The answer key is in the page source, as it is for any static site. The test is meant for honest self-practice.
+
+## Development
+```bash
+npm install          # only needed for the browser tests (Playwright)
+npm run validate     # checks the question bank: 50 questions, 4 distinct options, valid key, explanations for every option, levels, topics
+npm run serve        # http://localhost:4173
+npm test             # validator + end-to-end tests on desktop, tablet and mobile viewports
+```
+Files:
+- `index.html`
+- `css/style.css`
+- `js/questions.js`: the questions, answers and explanations
+- `js/content.js`: the revision sheet, previous-paper notes and plan
+- `js/app.js`: the exam engine

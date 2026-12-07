@@ -1,0 +1,15 @@
+{
+  "name": "junior-lecturer-metric-spaces-mock-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "50-question CBT mock test on Metric Spaces for Junior Lecturer Mathematics (static site, no build step)",
+  "type": "module",
+  "scripts": {
+    "validate": "node tools/validate.mjs",
+    "serve": "node tools/serve.mjs",
+    "test": "node tools/validate.mjs && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1"
+  }
+}

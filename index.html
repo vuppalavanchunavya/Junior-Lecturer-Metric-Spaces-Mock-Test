@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Junior Lecturer Mathematics – Metric Spaces CBT Mock Test (50 Q)</title>
+  <meta name="description" content="Free 50-question computer-based mock test on Metric Spaces and Topology for Junior Lecturer / RGUKT Lecturer Mathematics: 60-minute timer, question palette, detailed explanations, topic analysis and a 10-day revision plan.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f4e8c'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='serif'%3Ed%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ======================================================= header (visible on every screen) -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">Junior Lecturer – Mathematics</div>
+      <div class="brand-sub">Mock CBT · Metric Spaces &amp; Topology · 50 Questions</div>
+    </div>
+    <div class="timer-box hidden" id="timerBox" aria-live="polite">
+      <span class="timer-label">Time Left</span>
+      <span class="timer" id="timer" data-testid="timer">60:00</span>
+    </div>
+  </header>
+
+  <!-- ======================================================= intro / instructions -->
+  <main id="intro" class="screen">
+    <section class="card intro-card">
+      <h1>Metric Spaces – Mock Examination</h1>
+      <p class="lead">50 multiple-choice questions · 60 minutes · from beginner to advanced</p>
+
+      <div class="grid-2">
+        <div>
+          <h2>Syllabus covered</h2>
+          <ol class="syllabus">
+            <li>Metric spaces – completeness, compactness and connectedness</li>
+            <li>Continuity and uniform continuity of functions from one metric space into another</li>
+            <li>Topological spaces – base and subbase</li>
+            <li>Continuous functions in topological spaces</li>
+          </ol>
+          <h2>How the paper is arranged</h2>
+          <ul>
+            <li><b>Q1–10</b> Beginner (definitions)</li>
+            <li><b>Q11–25</b> Easy to intermediate (standard examples)</li>
+            <li><b>Q26–40</b> Intermediate to difficult (theorem application)</li>
+            <li><b>Q41–50</b> Advanced (tricky, previous-year style)</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Instructions</h2>
+          <ul>
+            <li>Each question has four options; choose <b>one</b>. Your answer is saved as soon as you click it.</li>
+            <li>Use <b>Previous</b> / <b>Next</b> or the question palette to move between questions.</li>
+            <li><b>Mark for Review</b> flags a question to come back to. A marked question that has an answer <b>is evaluated</b>.</li>
+            <li><b>Clear Response</b> removes your answer.</li>
+            <li>The test is submitted automatically when the timer reaches 00:00.</li>
+            <li>Your progress is saved in this browser, so a refresh does not lose your answers or reset the timer.</li>
+            <li>Answers and explanations appear only after you submit.</li>
+            <li><b>Marking (assumed):</b> +1 for a correct answer, −⅓ for a wrong answer, 0 for unanswered. The result screen also shows the score without negative marking.</li>
+          </ul>
+          <h2>Question status</h2>
+          <ul class="legend">
+            <li><span class="st st-nv">1</span> Not Visited</li>
+            <li><span class="st st-na">2</span> Not Answered</li>
+            <li><span class="st st-ans">3</span> Answered</li>
+            <li><span class="st st-mr">4</span> Marked for Review</li>
+            <li><span class="st st-amr">5</span> Answered &amp; Marked for Review</li>
+          </ul>
+        </div>
+      </div>
+
+      <label class="agree"><input type="checkbox" id="agree" data-testid="agree"> I have read the instructions and I am ready to begin.</label>
+      <div class="intro-actions">
+        <button class="btn btn-primary" id="startBtn" data-testid="start" disabled>Start Test</button>
+        <button class="btn hidden" id="resumeBtn" data-testid="resume">Resume Saved Test</button>
+        <button class="btn hidden" id="viewResultBtn" data-testid="view-result">View Last Result</button>
+      </div>
+      <p class="small muted">These are original practice questions modelled on previous Junior Lecturer / Degree Lecturer / RGUKT papers. Not an official paper.</p>
+    </section>
+  </main>
+
+  <!-- ======================================================= exam -->
+  <main id="exam" class="screen hidden">
+    <div class="exam-layout">
+      <section class="qpane card">
+        <div class="qhead">
+          <div>
+            <span class="qno" id="qno" data-testid="qno">Question 1</span>
+            <span class="qtag" id="qlevel"></span>
+          </div>
+          <button class="btn btn-small palette-toggle" id="paletteToggle" data-testid="palette-toggle" aria-controls="palette">Questions ▸</button>
+        </div>
+        <div class="qtext" id="qtext" data-testid="qtext"></div>
+        <form class="options" id="options" data-testid="options" onsubmit="return false"></form>
+        <div class="qactions">
+          <button class="btn" id="prevBtn" data-testid="prev">◂ Previous</button>
+          <button class="btn btn-review" id="markBtn" data-testid="mark">Mark for Review &amp; Next</button>
+          <button class="btn" id="clearBtn" data-testid="clear">Clear Response</button>
+          <button class="btn btn-primary" id="nextBtn" data-testid="next">Save &amp; Next ▸</button>
+        </div>
+      </section>
+
+      <aside class="palette card" id="palette" data-testid="palette">
+        <div class="palette-head">
+          <b>Question Palette</b>
+          <button class="btn btn-small palette-close" id="paletteClose" aria-label="Close palette">✕</button>
+        </div>
+        <ul class="counts" id="counts" data-testid="counts"></ul>
+        <div class="pgrid" id="pgrid"></div>
+        <button class="btn btn-submit" id="submitBtn" data-testid="submit">Submit Test</button>
+      </aside>
+    </div>
+    <div class="scrim hidden" id="scrim"></div>
+  </main>
+
+  <!-- ======================================================= confirm modal -->
+  <div class="modal hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" data-testid="confirm-modal">
+    <div class="modal-box">
+      <h2 id="confirmTitle">Submit the examination?</h2>
+      <table class="mini" id="confirmTable"></table>
+      <p>After submission you <b>cannot change</b> your answers. Are you sure you want to submit?</p>
+      <div class="modal-actions">
+        <button class="btn" id="cancelSubmit" data-testid="cancel-submit">No, go back</button>
+        <button class="btn btn-submit" id="confirmSubmit" data-testid="confirm-submit">Yes, submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================= results -->
+  <main id="results" class="screen hidden" data-testid="results">
+    <section class="card">
+      <div class="res-head">
+        <div>
+          <h1>Your Result</h1>
+          <p class="muted" id="resMeta"></p>
+        </div>
+        <div class="res-actions no-print">
+          <button class="btn" id="printBtn" data-testid="print">Download / Print PDF</button>
+          <button class="btn btn-primary" id="retakeBtn" data-testid="retake">Retake Test</button>
+        </div>
+      </div>
+      <div class="notice hidden" id="autoNotice">⏰ Time was up – your test was submitted automatically.</div>
+      <div class="score-cards" id="scoreCards" data-testid="score-cards"></div>
+    </section>
+
+    <section class="card">
+      <h2>Topic-wise performance</h2>
+      <table class="topic-table" id="topicTable" data-testid="topic-table"></table>
+      <div id="weakBox" data-testid="weak-topics"></div>
+    </section>
+
+    <section class="card">
+      <h2>Concepts that need more revision</h2>
+      <div id="reviseChips" class="chips" data-testid="revise-chips"></div>
+      <h3>Questions answered incorrectly</h3>
+      <div id="wrongList" data-testid="wrong-list"></div>
+    </section>
+
+    <section class="card">
+      <div class="review-head">
+        <h2>Answers &amp; detailed explanations</h2>
+        <div class="filters no-print" id="filters" role="tablist">
+          <button class="chip-btn active" data-f="all">All 50</button>
+          <button class="chip-btn" data-f="wrong">Incorrect</button>
+          <button class="chip-btn" data-f="unanswered">Unanswered</button>
+          <button class="chip-btn" data-f="correct">Correct</button>
+          <button class="chip-btn" data-f="marked">Marked</button>
+        </div>
+      </div>
+      <div id="review" data-testid="review"></div>
+    </section>
+
+    <section class="card page-break">
+      <h2>Your 10-day revision plan</h2>
+      <p class="muted">Built from your weakest topics first. Tick off each day as you finish it.</p>
+      <ol class="plan" id="plan" data-testid="plan"></ol>
+    </section>
+
+    <section class="card page-break">
+      <h2>Revision sheet – definitions, theorems and standard examples</h2>
+      <div id="revision" data-testid="revision"></div>
+      <h2>What previous papers ask</h2>
+      <ul id="pyq" data-testid="pyq"></ul>
+    </section>
+  </main>
+
+  <footer class="foot no-print">Original practice material for exam preparation · Works offline once loaded · Progress is stored only in your browser</footer>
+
+  <script src="js/questions.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
