@@ -181,3 +181,20 @@ table.mini td:last-child { text-align: right; font-weight: 700; }
 
 /* small legend badges: keep the answered-and-marked dot clear of the count */
 .counts .st-amr::after { width: 9px; height: 9px; right: -4px; bottom: -4px; border-width: 1px; }
+
+/* ---------- paper selector, pause button and pause screen */
+.papers { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: .5rem; }
+.paper-opt { display: flex; gap: .7rem; align-items: flex-start; border: 2px solid var(--line); border-radius: 10px; padding: .75rem .9rem; cursor: pointer; background: #fbfcfe; }
+.paper-opt:has(input:checked) { border-color: var(--blue); background: #e8f0fb; }
+.paper-opt input { margin-top: .3rem; width: 18px; height: 18px; flex: none; accent-color: var(--blue); }
+.pstat { display: inline-block; margin-top: .3rem; font-size: .78rem; font-weight: 700; color: var(--blue-d); }
+.timer-wrap { display: flex; align-items: center; gap: .5rem; }
+.btn-pause { background: #fff; color: var(--blue-d); border-color: #fff; font-weight: 700; }
+.btn-pause:hover:not(:disabled) { background: #e8f0fb; }
+.pause-overlay { background: #e9eef6; z-index: 60; }
+.focus-sec { background: #fff8f1; border: 1px solid #f1d2b5; border-radius: 8px; padding: .5rem .8rem; }
+@media (max-width: 900px) { .papers { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .btn-pause { padding: .3rem .5rem; } .timer { font-size: 1.15rem; } }
+@media print { .timer-wrap, .pause-overlay { display: none !important; } }
+.timer-wrap.warn .timer-box { background: var(--amber); color: #2b1a00; }
+.timer-wrap.danger .timer-box { background: var(--red); animation: pulse 1s infinite; }

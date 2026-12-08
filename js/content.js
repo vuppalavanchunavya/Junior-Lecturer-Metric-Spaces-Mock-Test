@@ -130,3 +130,17 @@ window.CONTENT = {
     ]
   }
 };
+
+/* ------------------------------------------------------------ Paper 2: one-page focus notes on the weak areas */
+window.CONTENT.focus = {
+  2: [
+    "<b>Cofinite topology</b> (X infinite): open = ∅ or complement finite; closed = finite sets and X. Every infinite subset is dense; X is T<sub>1</sub> but NOT Hausdorff (two non-empty open sets always meet); every subset is compact; X is connected; not metrizable.",
+    "<b>Lower-limit topology ℝ<sub>ℓ</sub></b> (base [a, b)): finer than the usual topology; [a, b) is open AND closed; (a, b] and [a, b] are not open; Hausdorff, ℚ dense, first countable; disconnected (totally disconnected); [0, 1] is NOT compact in ℝ<sub>ℓ</sub>; the step function 0 for x &lt; 0, 1 for x ≥ 0 is continuous on ℝ<sub>ℓ</sub>.",
+    "<b>Continuous vs open vs closed maps</b>: continuous ⇔ f<sup>−1</sup>(open) open ⇔ f<sup>−1</sup>(closed) closed ⇔ f(Ā) ⊆ cl f(A) ⇔ pre-images of basic/subbasic sets open. OPEN map: f(open) open. CLOSED map: f(closed) closed. x² is continuous, not open; id from indiscrete to discrete is open, not continuous.",
+    "<b>Finite spaces</b>: to test continuity list the open sets of the codomain and compute every pre-image. Constant maps are always continuous; from a discrete domain every map is continuous; into an indiscrete codomain every map is continuous; from indiscrete into discrete only constants are continuous. Every finite space is compact.",
+    "<b>Homeomorphisms</b>: bijective, continuous, continuous inverse. Topological invariants: compactness, connectedness, Hausdorff, separability, 'removing a point disconnects'. NOT invariants: boundedness, completeness. Homeomorphic: (0, 1) ≅ ℝ ≅ (−1, 1) ≅ (1, ∞), open disc ≅ ℝ², S¹ minus a point ≅ ℝ. Not homeomorphic: [0, 1) vs (0, 1), [0, 1] vs (0, 1), [0, 1] vs S¹, ℝ vs ℝ².",
+    "<b>Compact metric spaces</b>: compact ⇔ sequentially compact ⇔ every infinite subset has a limit point ⇔ complete + TOTALLY bounded. Complete + bounded is NOT enough (discrete ℕ, closed unit ball of ℓ²). Compact → Hausdorff continuous maps are closed, and continuous bijections of this kind are homeomorphisms; they need not be open.",
+    "<b>Baire category theorem</b>: in a non-empty complete metric space a countable intersection of dense open sets is dense ⇔ the space is not a countable union of nowhere dense sets. Nowhere dense: int(Ā) = ∅ (ℤ, {1/n}, Cantor set; NOT ℚ). Consequences: ℝ is uncountable; ℚ is F<sub>σ</sub> but not G<sub>δ</sub>; ℚ has no complete metric giving its topology; if X = ⋃F<sub>n</sub> (closed), some F<sub>n</sub> has an interior point.",
+    "<b>Completeness depends on the metric</b>: d(x, y) = |arctan x − arctan y| gives ℝ its usual topology but is not complete. Complete: ℓ<sup>∞</sup>, c<sub>0</sub>, ℓ<sup>p</sup>, C[0, 1] with sup. NOT complete: c<sub>00</sub> (sup), polynomials (sup), C[0, 1] with ∫|f − g|. Always d<sub>1</sub> ≤ d<sub>∞</sub> on C[0, 1], never the reverse (spike functions)."
+  ]
+};

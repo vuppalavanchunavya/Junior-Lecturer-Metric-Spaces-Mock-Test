@@ -6,7 +6,9 @@ import vm from 'node:vm';
 const ctx = { window: {} };
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL('../js/questions.js', import.meta.url), 'utf8'), ctx);
+vm.runInContext(readFileSync(new URL('../js/questions2.js', import.meta.url), 'utf8'), ctx);
 const KEYS = ctx.window.QUESTIONS.map((q) => q.a);
+const KEYS2 = ctx.window.QUESTIONS2.map((q) => q.a);
 
 let consoleErrors;
 test.beforeEach(async ({ page }) => {
@@ -155,6 +157,74 @@ test('auto-submits when the stored deadline has passed (also after a refresh)', 
     localStorage.setItem(k, JSON.stringify(s));
   });
   await page.reload();
+  await expect(page.getByTestId('results')).toBeVisible({ timeout: 8000 });
+  await expect(page.locator('#autoNotice')).toBeVisible();
+  await expect(page.getByTestId('sc-correct')).toContainText('1');
+});
+
+test('paper 2: pause freezes the timer and hides the questions, survives a refresh, then resume and a perfect score', async ({ page }) => {
+  await expect(page.getByTestId('pstat-2')).toHaveText('Not attempted');
+  await page.getByTestId('paper-2').check();
+  await start(page);
+  await expect(page.locator('#brandSub')).toContainText('Paper 2');
+  await expect(page.getByTestId('qtext')).toContainText('cofinite topology');
+  await page.getByTestId(`opt-${KEYS2[0]}`).click();
+
+  await page.getByTestId('pause').click();
+  await expect(page.getByTestId('pause-overlay')).toBeVisible();
+  const frozen = await page.getByTestId('pause-left').innerText();
+  await page.waitForTimeout(2200);
+  await expect(page.getByTestId('pause-left')).toHaveText(frozen);
+  await expect(page.getByTestId('timer')).toHaveText(frozen);
+  await page.reload(); // still paused after a refresh, same time left
+  await expect(page.getByTestId('pause-overlay')).toBeVisible();
+  await expect(page.getByTestId('pause-left')).toHaveText(frozen);
+
+  // the paper list shows the paused attempt; resuming from there returns to the paused screen
+  await page.getByTestId('pause-home').click();
+  await expect(page.getByTestId('pstat-2')).toHaveText('Paused');
+  await expect(page.getByTestId('pstat-1')).toHaveText('Not attempted');
+  await page.getByTestId('resume').click();
+  await expect(page.getByTestId('pause-overlay')).toBeVisible();
+  await page.getByTestId('resume-pause').click();
+  await expect(page.getByTestId('pause-overlay')).toBeHidden();
+  await expect(page.getByTestId('timer')).not.toHaveText(frozen, { timeout: 5000 });
+  expect(await page.getByTestId('timer').innerText() <= frozen).toBeTruthy();
+
+  for (let i = 0; i < 50; i++) { await page.getByTestId(`opt-${KEYS2[i]}`).click(); await page.getByTestId('next').click(); }
+  await openPaletteIfNeeded(page);
+  await page.getByTestId('submit').click();
+  await page.getByTestId('confirm-submit').click();
+  await expect(page.getByTestId('sc-score')).toContainText('50 / 50');
+  await expect(page.locator('#resTitle')).toContainText('Paper 2');
+  await expect(page.locator('#resMeta')).toContainText('paused 1 time');
+  await expect(page.getByTestId('revision')).toContainText('Focus notes');
+  await expect(page.locator('#review .rq .ex')).toHaveCount(50);
+
+  await page.getByTestId('home').click();
+  await expect(page.getByTestId('pstat-2')).toHaveText('Completed · 50 / 50');
+  await page.getByTestId('paper-1').check();
+  await expect(page.getByTestId('view-result')).toBeHidden();
+});
+
+test('a paused test is never auto-submitted; after resume the remaining time runs out and it submits', async ({ page }) => {
+  await page.goto('./?paper=2');
+  await start(page);
+  await page.getByTestId(`opt-${KEYS2[0]}`).click();
+  await page.evaluate(() => {
+    const k = 'jl-metric-spaces-mock-p2-v1';
+    const s = JSON.parse(localStorage.getItem(k));
+    s.deadline = Date.now() + 2000; // 2 s left
+    localStorage.setItem(k, JSON.stringify(s));
+  });
+  await page.reload();
+  await page.getByTestId('pause').click();
+  await expect(page.getByTestId('pause-overlay')).toBeVisible();
+  await page.waitForTimeout(3000); // longer than the time that was left
+  await page.reload();
+  await expect(page.getByTestId('pause-overlay')).toBeVisible();
+  await expect(page.getByTestId('results')).toBeHidden();
+  await page.getByTestId('resume-pause').click();
   await expect(page.getByTestId('results')).toBeVisible({ timeout: 8000 });
   await expect(page.locator('#autoNotice')).toBeVisible();
   await expect(page.getByTestId('sc-correct')).toContainText('1');

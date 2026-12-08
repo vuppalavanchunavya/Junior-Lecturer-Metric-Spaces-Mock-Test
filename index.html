@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Junior Lecturer Mathematics – Metric Spaces CBT Mock Test (50 Q)</title>
+  <title>Junior Lecturer Mathematics – Metric Spaces CBT Mock Test</title>
   <meta name="description" content="Free 50-question computer-based mock test on Metric Spaces and Topology for Junior Lecturer / RGUKT Lecturer Mathematics: 60-minute timer, question palette, detailed explanations, topic analysis and a 10-day revision plan.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f4e8c'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='serif'%3Ed%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
@@ -13,11 +13,14 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-title">Junior Lecturer – Mathematics</div>
-      <div class="brand-sub">Mock CBT · Metric Spaces &amp; Topology · 50 Questions</div>
+      <div class="brand-sub" id="brandSub">Mock CBT · Metric Spaces &amp; Topology · 50 Questions</div>
     </div>
-    <div class="timer-box hidden" id="timerBox" aria-live="polite">
-      <span class="timer-label">Time Left</span>
-      <span class="timer" id="timer" data-testid="timer">60:00</span>
+    <div class="timer-wrap hidden" id="timerBox">
+      <button class="btn btn-small btn-pause" id="pauseBtn" data-testid="pause" title="Pause the test: the timer stops and the questions are hidden">⏸ Pause</button>
+      <div class="timer-box" aria-live="polite">
+        <span class="timer-label">Time Left</span>
+        <span class="timer" id="timer" data-testid="timer">60:00</span>
+      </div>
     </div>
   </header>
 
@@ -26,6 +29,14 @@
     <section class="card intro-card">
       <h1>Metric Spaces – Mock Examination</h1>
       <p class="lead">50 multiple-choice questions · 60 minutes · from beginner to advanced</p>
+
+      <h2>Choose a paper</h2>
+      <div class="papers" role="radiogroup" aria-label="Choose a paper">
+        <label class="paper-opt"><input type="radio" name="paper" value="1" data-testid="paper-1">
+          <span><b>Paper 1 – Full syllabus</b><br><span class="small muted">All four syllabus units, weighted like previous papers.</span><br><span class="pstat" id="pstat1" data-testid="pstat-1"></span></span></label>
+        <label class="paper-opt"><input type="radio" name="paper" value="2" data-testid="paper-2">
+          <span><b>Paper 2 – Weak-area practice</b> <span class="tag res-wrong">new</span><br><span class="small muted">50 new questions on the ideas most missed in Paper 1: cofinite &amp; lower-limit topologies, open vs continuous maps, finite spaces, homeomorphisms, compactness (totally bounded, ℓ²), Baire category, completeness &amp; function spaces.</span><br><span class="pstat" id="pstat2" data-testid="pstat-2"></span></span></label>
+      </div>
 
       <div class="grid-2">
         <div>
@@ -52,6 +63,7 @@
             <li><b>Mark for Review</b> flags a question to come back to. A marked question that has an answer <b>is evaluated</b>.</li>
             <li><b>Clear Response</b> removes your answer.</li>
             <li>The test is submitted automatically when the timer reaches 00:00.</li>
+            <li><b>⏸ Pause</b> (next to the timer) stops the clock and hides the questions, for when something urgent comes up. Press <b>Resume</b> to carry on; paused time is not counted. A paused test stays paused even if you close the browser.</li>
             <li>Your progress is saved in this browser, so a refresh does not lose your answers or reset the timer.</li>
             <li>Answers and explanations appear only after you submit.</li>
             <li><b>Marking (assumed):</b> +1 for a correct answer, −⅓ for a wrong answer, 0 for unanswered. The result screen also shows the score without negative marking.</li>
@@ -111,6 +123,19 @@
     <div class="scrim hidden" id="scrim"></div>
   </main>
 
+  <!-- ======================================================= pause overlay (hides the questions) -->
+  <div class="modal pause-overlay hidden" id="pauseOverlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" data-testid="pause-overlay">
+    <div class="modal-box">
+      <h2 id="pauseTitle">⏸ Test paused</h2>
+      <p>The timer is stopped with <b id="pauseLeft" data-testid="pause-left">--:--</b> left. The questions are hidden while the test is paused.</p>
+      <p class="small muted">Your answers are saved in this browser. You can close this tab; when you come back, the test will still be paused at the same time.</p>
+      <div class="modal-actions">
+        <button class="btn" id="pauseHomeBtn" data-testid="pause-home">Back to paper list</button>
+        <button class="btn btn-primary" id="resumePauseBtn" data-testid="resume-pause">▶ Resume test</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ======================================================= confirm modal -->
   <div class="modal hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" data-testid="confirm-modal">
     <div class="modal-box">
@@ -129,10 +154,11 @@
     <section class="card">
       <div class="res-head">
         <div>
-          <h1>Your Result</h1>
+          <h1 id="resTitle">Your Result</h1>
           <p class="muted" id="resMeta"></p>
         </div>
         <div class="res-actions no-print">
+          <button class="btn" id="homeBtn" data-testid="home">Choose another paper</button>
           <button class="btn" id="printBtn" data-testid="print">Download / Print PDF</button>
           <button class="btn btn-primary" id="retakeBtn" data-testid="retake">Retake Test</button>
         </div>
@@ -185,6 +211,7 @@
   <footer class="foot no-print">Original practice material for exam preparation · Works offline once loaded · Progress is stored only in your browser</footer>
 
   <script src="js/questions.js"></script>
+  <script src="js/questions2.js"></script>
   <script src="js/content.js"></script>
   <script src="js/app.js"></script>
 </body>

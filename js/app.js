@@ -2,24 +2,46 @@
  * State lives in localStorage so a refresh never loses answers; the timer is a stored deadline, so it keeps running. */
 (function () {
   'use strict';
-  var Q = window.QUESTIONS, T = window.TOPICS, LV = window.LEVELS, C = window.CONTENT;
-  var N = Q.length;
+  var T = window.TOPICS, LV = window.LEVELS, C = window.CONTENT;
+  /* Each paper has its own question bank and its own saved attempt (Paper 1 keeps its original storage keys). */
+  var PAPERS = {
+    1: { qs: window.QUESTIONS, key: 'jl-metric-spaces-mock-v1', planKey: 'jl-metric-spaces-plan-v1', name: 'Paper 1 · Full syllabus' },
+    2: { qs: window.QUESTIONS2, key: 'jl-metric-spaces-mock-p2-v1', planKey: 'jl-metric-spaces-plan-p2-v1', name: 'Paper 2 · Weak-area practice' }
+  };
+  var ACTIVE_KEY = 'jl-metric-spaces-active-paper';
   var DURATION_MS = 60 * 60 * 1000;
   var NEGATIVE = 1 / 3;
-  var KEY = 'jl-metric-spaces-mock-v1';
-  var PLAN_KEY = 'jl-metric-spaces-plan-v1';
   var LETTERS = ['A', 'B', 'C', 'D'];
 
   var $ = function (id) { return document.getElementById(id); };
-  var st = load();
+  var paper, Q, N, KEY, PLAN_KEY, st;
   var tickHandle = null;
+
+  function initialPaper() {
+    var m = /[?&]paper=(\d)/.exec(window.location.search);
+    var p = m ? m[1] : null;
+    if (!PAPERS[p]) { try { p = localStorage.getItem(ACTIVE_KEY); } catch (e) { p = null; } }
+    return PAPERS[p] ? p : '1';
+  }
+  function selectPaper(p) {
+    paper = String(p);
+    var P = PAPERS[paper];
+    Q = P.qs; N = Q.length; KEY = P.key; PLAN_KEY = P.planKey;
+    st = load();
+    try { localStorage.setItem(ACTIVE_KEY, paper); } catch (e) { /* ignore */ }
+    $('brandSub').textContent = 'Mock CBT · Metric Spaces & Topology · ' + P.name + ' · 50 Questions';
+    document.title = 'Junior Lecturer Mathematics – Metric Spaces CBT Mock Test – ' + P.name;
+  }
 
   /* ------------------------------------------------------------------ state */
   function fresh() {
     var now = Date.now();
     return { v: 1, startedAt: now, deadline: now + DURATION_MS, cur: 0,
-      ans: fill(null), mark: fill(false), seen: fill(false), submitted: false, submittedAt: null, auto: false };
+      ans: fill(null), mark: fill(false), seen: fill(false), submitted: false, submittedAt: null, auto: false,
+      pausedAt: null, pausedMs: 0, pauses: 0 };
   }
+  /* time left on the clock; frozen while the test is paused */
+  function remaining() { return st.deadline - (st.pausedAt || Date.now()); }
   function fill(v) { var a = []; for (var i = 0; i < N; i++) a.push(v); return a; }
   function load() {
     try {
@@ -52,23 +74,75 @@
 
   /* ------------------------------------------------------------------ intro */
   function initIntro() {
+    stopTimer();
+    $('pauseOverlay').classList.add('hidden');
     $('agree').checked = false;
     $('startBtn').disabled = true;
     $('agree').onchange = function () { $('startBtn').disabled = !$('agree').checked; };
-    $('startBtn').onclick = function () { st = fresh(); save(); clearPlan(); startExam(); };
+    $('startBtn').onclick = function () {
+      if (st && !st.submitted && !window.confirm('You have an unfinished attempt of ' + PAPERS[paper].name + '. Discard it and start again?')) return;
+      st = fresh(); save(); clearPlan(); startExam();
+    };
     $('resumeBtn').onclick = startExam;
     $('viewResultBtn').onclick = showResults;
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="paper"]'), function (r) {
+      r.checked = r.value === paper;
+      r.onchange = function () { if (r.checked) { selectPaper(r.value); initIntro(); } };
+    });
+    Object.keys(PAPERS).forEach(function (p) { $('pstat' + p).textContent = paperStatus(p); });
+    $('resumeBtn').textContent = st && st.pausedAt ? 'Resume Paused Test' : 'Resume Saved Test';
     $('resumeBtn').classList.toggle('hidden', !(st && !st.submitted));
     $('viewResultBtn').classList.toggle('hidden', !(st && st.submitted));
     show('intro');
+  }
+  function paperStatus(p) {
+    var x = null;
+    try { x = JSON.parse(localStorage.getItem(PAPERS[p].key) || 'null'); } catch (e) { /* ignore */ }
+    if (!x || !Array.isArray(x.ans)) return 'Not attempted';
+    if (x.submitted) {
+      var qs = PAPERS[p].qs, c = 0, w = 0;
+      qs.forEach(function (q, i) { if (x.ans[i] === q.a) c++; else if (x.ans[i] !== null) w++; });
+      return 'Completed · ' + fmtNum(c - w * NEGATIVE) + ' / ' + qs.length;
+    }
+    return x.pausedAt ? 'Paused' : 'In progress';
   }
 
   /* ------------------------------------------------------------------ exam */
   function startExam() {
     if (!st) { initIntro(); return; }
-    if (Date.now() >= st.deadline) { submit(true); return; }
+    if (!st.pausedAt && Date.now() >= st.deadline) { submit(true); return; }
     show('exam');
     goTo(st.cur || 0);
+    if (st.pausedAt) showPause();
+    else startTimer();
+  }
+
+  /* ------------------------------------------------------------------ pause */
+  function pause() {
+    if (!st || st.submitted || st.pausedAt) return;
+    st.pausedAt = Date.now();
+    save();
+    stopTimer();
+    closePalette();
+    $('confirmModal').classList.add('hidden');
+    showPause();
+  }
+  function showPause() {
+    stopTimer();
+    $('timer').textContent = fmt(remaining());
+    $('pauseLeft').textContent = fmt(remaining());
+    $('pauseOverlay').classList.remove('hidden');
+    $('resumePauseBtn').focus();
+  }
+  function resumeFromPause() {
+    if (!st || !st.pausedAt) return;
+    var gap = Math.max(0, Date.now() - st.pausedAt);
+    st.deadline += gap;
+    st.pausedMs = (st.pausedMs || 0) + gap;
+    st.pauses = (st.pauses || 0) + 1;
+    st.pausedAt = null;
+    save();
+    $('pauseOverlay').classList.add('hidden');
     startTimer();
   }
 
@@ -153,6 +227,10 @@
     $('paletteClose').onclick = closePalette;
     $('scrim').onclick = closePalette;
     $('cancelSubmit').onclick = function () { $('confirmModal').classList.add('hidden'); };
+    $('pauseBtn').onclick = pause;
+    $('resumePauseBtn').onclick = resumeFromPause;
+    $('pauseHomeBtn').onclick = initIntro;
+    $('homeBtn').onclick = initIntro;
     $('confirmSubmit').onclick = function () { $('confirmModal').classList.add('hidden'); submit(false); };
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { $('confirmModal').classList.add('hidden'); closePalette(); }
@@ -169,13 +247,13 @@
   function openConfirm() {
     closePalette();
     var c = counts();
-    var remaining = Math.max(0, st.deadline - Date.now());
+    var left = Math.max(0, remaining());
     $('confirmTable').innerHTML =
       row('Answered (including answered & marked)', c.ans + c.amr) +
       row('Not answered', c.na + c.mr + c.nv) +
       row('Marked for review', c.mr + c.amr) +
       row('Not visited', c.nv) +
-      row('Time remaining', fmt(remaining));
+      row('Time remaining', fmt(left));
     $('confirmModal').classList.remove('hidden');
     $('cancelSubmit').focus();
     function row(k, v) { return '<tr><td>' + k + '</td><td>' + v + '</td></tr>'; }
@@ -189,8 +267,8 @@
   }
   function stopTimer() { if (tickHandle) { clearInterval(tickHandle); tickHandle = null; } }
   function tick() {
-    if (!st || st.submitted) { stopTimer(); return; }
-    var left = st.deadline - Date.now();
+    if (!st || st.submitted || st.pausedAt) { stopTimer(); return; }
+    var left = remaining();
     if (left <= 0) { $('timer').textContent = '00:00'; submit(true); return; }
     $('timer').textContent = fmt(left);
     $('timerBox').classList.toggle('warn', left <= 5 * 60 * 1000 && left > 60 * 1000);
@@ -204,6 +282,7 @@
   /* ------------------------------------------------------------------ submit & results */
   function submit(auto) {
     if (!st || st.submitted) { showResults(); return; }
+    if (st.pausedAt) return; // a paused test cannot be submitted (the overlay hides the exam)
     stopTimer();
     st.submitted = true;
     st.auto = !!auto;
@@ -236,8 +315,10 @@
     var r = evaluate();
     show('results');
 
-    var taken = Math.max(0, (st.submittedAt || Date.now()) - st.startedAt);
+    var taken = Math.max(0, (st.submittedAt || Date.now()) - st.startedAt - (st.pausedMs || 0));
+    $('resTitle').textContent = 'Your Result – ' + PAPERS[paper].name;
     $('resMeta').textContent = 'Submitted ' + new Date(st.submittedAt).toLocaleString() + ' · time taken ' + fmt(taken) +
+      (st.pauses ? ' (paused ' + st.pauses + (st.pauses === 1 ? ' time' : ' times') + ', ' + fmt(st.pausedMs) + ' not counted)' : '') +
       ' · marking +1 / −⅓ (assumed scheme)';
     $('autoNotice').classList.toggle('hidden', !st.auto);
 
@@ -373,7 +454,9 @@
   function clearPlan() { try { localStorage.removeItem(PLAN_KEY); } catch (e) { /* ignore */ } }
 
   function renderRevision(r) {
-    $('revision').innerHTML = C.revision.map(function (sec) {
+    var focus = C.focus && C.focus[paper];
+    $('revision').innerHTML = (focus ? '<div class="rev-sec focus-sec"><h3>Focus notes for ' + PAPERS[paper].name + ' <span class="tag res-wrong">read first</span></h3><ul>' +
+      focus.map(function (it) { return '<li>' + it + '</li>'; }).join('') + '</ul></div>' : '') + C.revision.map(function (sec) {
       var weak = isWeak(r.per[sec.topic]);
       return '<div class="rev-sec"><h3>' + sec.title + (weak ? ' <span class="tag res-wrong">focus</span>' : '') + '</h3><ul>' +
         sec.items.map(function (it) { return '<li>' + it + '</li>'; }).join('') + '</ul></div>';
@@ -391,8 +474,8 @@
 
   /* ------------------------------------------------------------------ boot */
   bindExamButtons();
+  selectPaper(initialPaper());
   if (!st) initIntro();
   else if (st.submitted) showResults();
-  else if (Date.now() >= st.deadline) submit(true);
-  else startExam();
+  else startExam(); // handles the paused state and an expired deadline
 })();

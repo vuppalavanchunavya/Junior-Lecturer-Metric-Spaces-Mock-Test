@@ -1,10 +1,14 @@
 # Junior Lecturer Mathematics – Metric Spaces Mock Test (CBT)
 
-A free, 50-question computer-based mock test on **Metric Spaces and Topology** for the Junior Lecturer / RGUKT Lecturer Mathematics examination.
+Free computer-based mock tests on **Metric Spaces and Topology** for the Junior Lecturer / RGUKT Lecturer Mathematics examination. There are two papers of 50 questions each:
+- **Paper 1, full syllabus:** all four units, weighted like previous papers.
+- **Paper 2, weak-area practice:** 50 new questions on the ideas most often missed in Paper 1. It covers the cofinite and lower-limit (Sorgenfrey) topologies, open versus continuous maps (the closure criterion), continuity on finite spaces, and homeomorphisms and topological invariants. It also covers characterisations of compact metric spaces (total boundedness), compactness in ℓ² and non-usual topologies, the Baire category theorem, completeness depending on the metric, and complete and incomplete function spaces.
 
-**Take the test:** https://vuppalavanchunavya.github.io/Junior-Lecturer-Metric-Spaces-Mock-Test/
+**Take the test:** https://vuppalavanchunavya.github.io/Junior-Lecturer-Metric-Spaces-Mock-Test/. Choose the paper on the first screen.
 
-## Syllabus covered
+**Direct link to Paper 2:** https://vuppalavanchunavya.github.io/Junior-Lecturer-Metric-Spaces-Mock-Test/?paper=2
+
+## Syllabus covered (Paper 1)
 1. Metric spaces – completeness, compactness and connectedness
 2. Continuity and uniform continuity of functions from one metric space into another
 3. Topological spaces – base and subbase
@@ -37,6 +41,8 @@ The topic weights and question styles follow an analysis of previous Degree Lect
 - **Submitting:**
   - The test asks for confirmation before submitting.
   - It submits automatically when time runs out.
+  - **⏸ Pause** (next to the timer) stops the clock and hides the questions, for when something urgent comes up. **Resume** carries on with the same time left. A paused test stays paused after a refresh or after closing the browser, and paused time is not counted in "time taken".
+  - Each paper keeps its own saved attempt and result.
   - Answers and the timer survive a page refresh (saved in your browser's local storage).
 - **Results:**
   - Score with and without negative marking, plus correct, incorrect, unanswered, accuracy and time taken.
@@ -64,6 +70,7 @@ npm test             # validator + end-to-end tests on desktop, tablet and mobil
 Files:
 - `index.html`
 - `css/style.css`
-- `js/questions.js`: the questions, answers and explanations
-- `js/content.js`: the revision sheet, previous-paper notes and plan
+- `js/questions.js`: Paper 1 questions, answers and explanations
+- `js/questions2.js`: Paper 2 questions, answers and explanations
+- `js/content.js`: the revision sheet, Paper 2 focus notes, previous-paper notes and plan
 - `js/app.js`: the exam engine
