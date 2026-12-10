@@ -9,6 +9,10 @@ vm.runInContext(readFileSync(new URL('../js/questions.js', import.meta.url), 'ut
 vm.runInContext(readFileSync(new URL('../js/questions2.js', import.meta.url), 'utf8'), ctx);
 const KEYS = ctx.window.QUESTIONS.map((q) => q.a);
 const KEYS2 = ctx.window.QUESTIONS2.map((q) => q.a);
+vm.runInContext(readFileSync(new URL('../js/questions3.js', import.meta.url), 'utf8'), ctx);
+const KEYS3 = ctx.window.QUESTIONS3.map((q) => q.a);
+vm.runInContext(readFileSync(new URL('../js/questions4.js', import.meta.url), 'utf8'), ctx);
+const KEYS4 = ctx.window.QUESTIONS4.map((q) => q.a);
 
 let consoleErrors;
 test.beforeEach(async ({ page }) => {
@@ -228,4 +232,43 @@ test('a paused test is never auto-submitted; after resume the remaining time run
   await expect(page.getByTestId('results')).toBeVisible({ timeout: 8000 });
   await expect(page.locator('#autoNotice')).toBeVisible();
   await expect(page.getByTestId('sc-correct')).toContainText('1');
+});
+
+test('paper 4: selectable, perfect paper scores 50/50 with all explanations', async ({ page }) => {
+  await expect(page.getByTestId('pstat-4')).toHaveText('Not attempted');
+  await page.getByTestId('paper-4').check();
+  await start(page);
+  await expect(page.locator('#brandSub')).toContainText('Paper 4');
+  await expect(page.getByTestId('qtext')).toContainText('metric');
+  for (let i = 0; i < 50; i++) { await page.getByTestId(`opt-${KEYS4[i]}`).click(); await page.getByTestId('next').click(); }
+  await openPaletteIfNeeded(page);
+  await page.getByTestId('submit').click();
+  await page.getByTestId('confirm-submit').click();
+  await expect(page.getByTestId('sc-score')).toContainText('50 / 50');
+  await expect(page.locator('#resTitle')).toContainText('Paper 4');
+  await expect(page.locator('#review .rq .ex')).toHaveCount(50);
+  await page.getByTestId('home').click();
+  await expect(page.getByTestId('pstat-4')).toHaveText('Completed · 50 / 50');
+  await expect(page.getByTestId('pstat-2')).toHaveText('Not attempted');
+});
+
+test('paper 3 (previous-year questions): every question names its source; perfect paper scores 50/50; mixed answers are marked correctly', async ({ page }) => {
+  await page.getByTestId('paper-3').check();
+  await start(page);
+  await expect(page.locator('#brandSub')).toContainText('Previous-year');
+  await expect(page.getByTestId('qtext')).toContainText('neighbourhood');
+  // wrong answer on Q1, right answers on Q2-Q50
+  const wrong1 = (KEYS3[0] + 1) % 4;
+  await page.getByTestId(`opt-${wrong1}`).click(); await page.getByTestId('next').click();
+  for (let i = 1; i < 50; i++) { await page.getByTestId(`opt-${KEYS3[i]}`).click(); await page.getByTestId('next').click(); }
+  await openPaletteIfNeeded(page);
+  await page.getByTestId('submit').click();
+  await page.getByTestId('confirm-submit').click();
+  await expect(page.getByTestId('sc-correct')).toContainText('49');
+  await expect(page.getByTestId('sc-wrong')).toContainText('1');
+  await expect(page.getByTestId('sc-score')).toContainText('48.67 / 50');
+  await expect(page.locator('#resTitle')).toContainText('Previous-year');
+  await expect(page.locator('#review .rq .tag.src')).toHaveCount(50);
+  await expect(page.getByTestId('rq-1')).toContainText('Source: AP Mathematics DL');
+  await expect(page.getByTestId('revision')).toContainText('Faulty questions found');
 });

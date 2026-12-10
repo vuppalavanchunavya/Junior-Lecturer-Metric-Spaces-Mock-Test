@@ -4,8 +4,8 @@ import vm from 'node:vm';
 
 const ctx = { window: {} };
 vm.createContext(ctx);
-for (const f of ['js/questions.js', 'js/questions2.js', 'js/content.js']) vm.runInContext(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), ctx, { filename: f });
-const { QUESTIONS, QUESTIONS2, TOPICS, LEVELS, CONTENT } = ctx.window;
+for (const f of ['js/questions.js', 'js/questions2.js', 'js/questions3.js', 'js/questions4.js', 'js/content.js']) vm.runInContext(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), ctx, { filename: f });
+const { QUESTIONS, QUESTIONS2, QUESTIONS3, QUESTIONS4, TOPICS, LEVELS, CONTENT } = ctx.window;
 
 const errors = [];
 const strip = (s) => String(s).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -58,9 +58,14 @@ function check(Q, label) {
 
 const t1 = check(QUESTIONS, 'Paper 1');
 const t2 = check(QUESTIONS2, 'Paper 2');
+const t3 = check(QUESTIONS3, 'Paper 3');
+const t4 = check(QUESTIONS4, 'Paper 4');
 for (const t of t2) if (t1.has(t)) errors.push(`Paper 2 repeats a Paper 1 question word for word: "${t.slice(0, 70)}…"`);
+for (const t of t3) if (t1.has(t) || t2.has(t)) errors.push(`Paper 3 repeats an earlier question word for word: "${t.slice(0, 70)}…"`);
+for (const t of t4) if (t1.has(t) || t2.has(t) || t3.has(t)) errors.push(`Paper 4 repeats an earlier question word for word: "${t.slice(0, 70)}…"`);
+QUESTIONS3.forEach((q, i) => { if (!q.src || q.src.length < 8) errors.push(`Paper 3 Q${i + 1}: missing source (src)`); });
 if (!CONTENT || !CONTENT.revision?.length || !CONTENT.plan || !CONTENT.pyq?.length) errors.push('content.js: revision sheet, plan or PYQ notes missing');
-if (!CONTENT?.focus?.[2]?.length) errors.push('content.js: Paper 2 focus notes missing');
+if (!CONTENT?.focus?.[2]?.length || !CONTENT?.focus?.[3]?.length) errors.push('content.js: Paper 2 / Paper 3 focus notes missing');
 
 if (errors.length) { console.error(`\n${errors.length} problem(s):\n - ` + errors.join('\n - ')); process.exit(1); }
 console.log('\nOK: all checks passed');

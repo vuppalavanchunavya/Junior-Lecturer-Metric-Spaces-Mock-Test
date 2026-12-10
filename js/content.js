@@ -144,3 +144,11 @@ window.CONTENT.focus = {
     "<b>Completeness depends on the metric</b>: d(x, y) = |arctan x − arctan y| gives ℝ its usual topology but is not complete. Complete: ℓ<sup>∞</sup>, c<sub>0</sub>, ℓ<sup>p</sup>, C[0, 1] with sup. NOT complete: c<sub>00</sub> (sup), polynomials (sup), C[0, 1] with ∫|f − g|. Always d<sub>1</sub> ≤ d<sub>∞</sub> on C[0, 1], never the reverse (spike functions)."
   ]
 };
+
+/* ------------------------------------------------------------ Paper 3: what the previous-year questions test, and their traps */
+window.CONTENT.focus[3] = [
+  "<b>What recurs</b> in the previous-year papers: definitions (Hausdorff, Cauchy, complete, dense, separable, connected, first countable), closure = F ∪ F′, int(A ∩ B) = int A ∩ int B, (S ∪ T)′ = S′ ∪ T′, finite intersection of open sets and arbitrary union of open sets, closed subset of a compact set, and Heine–Borel. Learn these as one-line facts: they are the easiest marks.",
+  "<b>The 'NOT true' trap</b>: the false statement is usually a small twist of a true one. Examples: 'a normal space is metrizable' (false), 'the inclusion of a subspace is not continuous' (false), '1 + (−1)<sup>n</sup> is Cauchy' (false), 'a uniformly continuous map sends a Cauchy sequence to a non-Cauchy sequence' (false), 'compact ⇔ closed and unbounded' (false).",
+  "<b>Counterexamples to remember</b>: sin(1/x) is continuous but not uniformly continuous on (0, ∞); the function x on irrationals and 0 on rationals is continuous only at 0; S = ℝ ∖ ℚ is dense but S ∩ ℚ = ∅; (0, 1] = ⋃[1/n, 1] is an infinite union of closed sets that is not closed; [0, 1) and (0, 1) are not homeomorphic (cut-point argument) but (0, ∞) ≅ (0, 1).",
+  "<b>Faulty questions found in the source papers</b> (do not copy them): one paper's key says ℝ is 'neither compact nor connected' (ℝ is connected); one item marks 'f(V) ⊇ G' as the continuity condition (it should be f(V) ⊆ G); some items list two true options (for example 'dense' ⇔ Ā = E and Ā ⊇ E; 'compact → Hausdorff bijection' is both closed and a homeomorphism; the set {a, b, c} with τ = {∅, {a, c}, {b}} is both disconnected and not Hausdorff); some topologies were printed without X. In the exam pick the BEST answer and move on."
+];

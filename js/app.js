@@ -6,7 +6,9 @@
   /* Each paper has its own question bank and its own saved attempt (Paper 1 keeps its original storage keys). */
   var PAPERS = {
     1: { qs: window.QUESTIONS, key: 'jl-metric-spaces-mock-v1', planKey: 'jl-metric-spaces-plan-v1', name: 'Paper 1 · Full syllabus' },
-    2: { qs: window.QUESTIONS2, key: 'jl-metric-spaces-mock-p2-v1', planKey: 'jl-metric-spaces-plan-p2-v1', name: 'Paper 2 · Weak-area practice' }
+    2: { qs: window.QUESTIONS2, key: 'jl-metric-spaces-mock-p2-v1', planKey: 'jl-metric-spaces-plan-p2-v1', name: 'Paper 2 · Weak-area practice' },
+    3: { qs: window.QUESTIONS3, key: 'jl-metric-spaces-mock-p3-v1', planKey: 'jl-metric-spaces-plan-p3-v1', name: 'Paper 3 · Previous-year questions' },
+    4: { qs: window.QUESTIONS4, key: 'jl-metric-spaces-mock-p4-v1', planKey: 'jl-metric-spaces-plan-p4-v1', name: 'Paper 4 · Mixed practice' }
   };
   var ACTIVE_KEY = 'jl-metric-spaces-active-paper';
   var DURATION_MS = 60 * 60 * 1000;
@@ -406,7 +408,7 @@
       var steps = q.steps ? '<p><b>Step-by-step solution</b></p><ol>' + q.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' : '';
       return '<article class="rq ' + x.res + '" id="rq-' + n + '" data-res="' + x.res + '" data-marked="' + (x.marked ? 1 : 0) + '" data-testid="rq-' + n + '">' +
         '<div class="rq-head"><b>Q' + n + '.</b>' + resTag + '<span class="tag">' + LV[q.level] + '</span><span class="tag">' + T[q.topic].name + '</span>' +
-        '<span class="tag">' + q.sub + '</span>' + (x.marked ? '<span class="tag">Marked for review</span>' : '') + '</div>' +
+        '<span class="tag">' + q.sub + '</span>' + (q.src ? '<span class="tag src">Source: ' + q.src + '</span>' : '') + (x.marked ? '<span class="tag">Marked for review</span>' : '') + '</div>' +
         '<div class="qtext">' + q.q + '</div><ul class="rq-opts">' + opts + '</ul>' +
         '<div class="ex"><p><b>Correct answer: ' + LETTERS[q.a] + '</b></p>' +
         '<p><b>Key idea.</b> ' + q.concept + '</p>' +
